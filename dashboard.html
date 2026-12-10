@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — DNS Portal & Telegram Bot</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dashboard-body">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-icon">🛡️</span>
+          <span>DNS<strong>Portal</strong></span>
+        </a>
+        <span class="badge badge-sm">Dashboard</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="sidebar-item active" data-tab="overview">📊 Tổng quan</button>
+        <button class="sidebar-item" data-tab="telegram">🤖 Telegram Bot</button>
+        <button class="sidebar-item" data-tab="dns-manager">🌐 Quản lý DNS</button>
+        <button class="sidebar-item" data-tab="settings">⚙️ Sao lưu & Cài đặt</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="btn btn-secondary btn-block">← Về trang chủ</a>
+      </div>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Tổng quan hệ thống</h1>
+          <p class="topbar-sub">Quản trị danh sách DNS và kết nối Telegram Bot của bạn.</p>
+        </div>
+        <div class="topbar-status">
+          <span id="bot-status-pill" class="status-pill status-offline">● Telegram Bot: Chưa kết nối</span>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="panel kpi-card">
+            <span class="kpi-label">Tổng hồ sơ DNS</span>
+            <strong id="kpi-dns-count" class="kpi-value">0</strong>
+          </div>
+          <div class="panel kpi-card">
+            <span class="kpi-label">Lượt tải hồ sơ</span>
+            <strong id="kpi-downloads" class="kpi-value">0</strong>
+          </div>
+          <div class="panel kpi-card">
+            <span class="kpi-label">Trạng thái Telegram Bot</span>
+            <strong id="kpi-bot-state" class="kpi-value">Chưa cấu hình</strong>
+          </div>
+          <div class="panel kpi-card">
+            <span class="kpi-label">Lệnh Bot đã định nghĩa</span>
+            <strong id="kpi-commands-count" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Hoạt động gần đây</h2>
+            <button id="btn-clear-logs" class="btn btn-ghost btn-sm">Xóa nhật ký</button>
+          </div>
+          <ul id="activity-log" class="log-list"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 2: TELEGRAM BOT -->
+      <section id="tab-telegram" class="tab-panel">
+        <div class="alert alert-info">
+          <strong>Lưu ý bảo mật:</strong> Bot Token được lưu cục bộ trong trình duyệt (<code>localStorage</code>) để bạn thử nghiệm nhanh. Khi triển khai thực tế (production), hãy đặt <code>TELEGRAM_BOT_TOKEN</code> trong biến môi trường máy chủ (xem tệp <code>bot.js</code> & <code>env.example</code>) và <strong>không commit token lên GitHub công khai</strong>.
+        </div>
+
+        <div class="two-col">
+          <form id="telegram-config-form" class="panel form-stack">
+            <h2>Cấu hình Telegram Bot</h2>
+            <div class="form-group">
+              <label for="tg-token">Bot Token (từ @BotFather)</label>
+              <input type="password" id="tg-token" placeholder="123456789:ABCdefGHIjklMNOpqrSTUvwxYZ" />
+            </div>
+            <div class="form-group">
+              <label for="tg-chat-id">Admin Chat ID / Group ID</label>
+              <input type="text" id="tg-chat-id" placeholder="Ví dụ: 987654321 hoặc -1001234567890" />
+            </div>
+            <div class="form-group">
+              <label for="tg-webhook">Webhook URL (tùy chọn cho backend/serverless)</label>
+              <input type="url" id="tg-webhook" placeholder="https://your-domain.com/api/telegram-webhook" />
+            </div>
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="tg-notify-download" />
+                <span>Gửi thông báo về Telegram khi có người tải hồ sơ DNS</span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Lưu cấu hình Bot</button>
+              <button type="button" id="btn-test-bot" class="btn btn-secondary">Kiểm tra kết nối (getMe)</button>
+            </div>
+          </form>
+
+          <div class="panel form-stack">
+            <h2>Gửi tin nhắn thử nghiệm</h2>
+            <div id="bot-info-box" class="bot-info-box">
+              Chưa có thông tin Bot. Nhấn <strong>Kiểm tra kết nối</strong> sau khi nhập Bot Token.
+            </div>
+            <div class="form-group">
+              <label for="tg-test-message">Nội dung tin nhắn thử</label>
+              <textarea id="tg-test-message" rows="4">🚀 DNS Portal Dashboard đã kết nối thành công với Telegram Bot!</textarea>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="btn-send-test" class="btn btn-primary">Gửi tin nhắn test</button>
+              <button type="button" id="btn-set-webhook" class="btn btn-secondary">Đăng ký Webhook</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Danh sách lệnh Telegram Bot</h2>
+            <button id="btn-sync-commands" class="btn btn-secondary btn-sm">Đồng bộ lệnh lên Bot (setMyCommands)</button>
+          </div>
+          <form id="command-form" class="inline-form">
+            <input type="text" id="cmd-name" placeholder="Tên lệnh (vd: dns)" required />
+            <input type="text" id="cmd-desc" placeholder="Mô tả lệnh (vd: Lấy danh sách hồ sơ DNS)" required />
+            <button type="submit" class="btn btn-primary btn-sm">+ Thêm lệnh</button>
+          </form>
+          <div id="commands-list" class="commands-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DNS MANAGER -->
+      <section id="tab-dns-manager" class="tab-panel">
+        <div class="panel">
+          <h2>Thêm hồ sơ DNS mới vào trang web</h2>
+          <form id="dashboard-dns-form" class="form-grid">
+            <div class="form-group">
+              <label for="mgr-name">Tên hiển thị</label>
+              <input type="text" id="mgr-name" placeholder="Ví dụ: Cloudflare Family" required />
+            </div>
+            <div class="form-group">
+              <label for="mgr-tag">Nhãn (Tag)</label>
+              <input type="text" id="mgr-tag" placeholder="Bảo mật / Nhanh / Gia đình" required />
+            </div>
+            <div class="form-group">
+              <label for="mgr-protocol">Giao thức</label>
+              <select id="mgr-protocol">
+                <option value="HTTPS">DoH (HTTPS)</option>
+                <option value="TLS">DoT (TLS)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mgr-endpoint">Endpoint (DoH URL / DoT Hostname)</label>
+              <input type="text" id="mgr-endpoint" placeholder="https://family.cloudflare-dns.com/dns-query" required />
+            </div>
+            <div class="form-group full-width">
+              <label for="mgr-desc">Mô tả ngắn</label>
+              <input type="text" id="mgr-desc" placeholder="Mô tả ngắn gọn về máy chủ DNS này" required />
+            </div>
+            <div class="form-actions full-width">
+              <button type="submit" class="btn btn-primary">Thêm hồ sơ DNS</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Danh sách hồ sơ DNS hiện tại</h2>
+            <button id="btn-reset-dns" class="btn btn-ghost btn-sm">Khôi phục mặc định</button>
+          </div>
+          <div id="mgr-dns-list" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="panel form-stack">
+          <h2>Sao lưu & Nhập cấu hình</h2>
+          <p class="muted">Xuất toàn bộ danh sách DNS và lệnh Telegram Bot ra tệp JSON (không xuất Bot Token để đảm bảo an toàn).</p>
+          <div class="form-actions">
+            <button id="btn-export-config" class="btn btn-primary">Xuất tệp JSON</button>
+            <label class="btn btn-secondary file-btn">
+              Nhập tệp JSON
+              <input type="file" id="input-import-config" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="dns-generator.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

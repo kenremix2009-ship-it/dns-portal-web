@@ -1,0 +1,14 @@
+{
+  "name": "dns-portal-web",
+  "version": "1.0.0",
+  "description": "Open-source Encrypted DNS (.mobileconfig) portal with Admin Dashboard & Telegram Bot integration",
+  "type": "module",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

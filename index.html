@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNS Portal — Open-Source Encrypted DNS & Telegram Dashboard</title>
+  <meta name="description" content="Trang web mã nguồn mở cung cấp hồ sơ cấu hình DNS mã hóa (DoH/DoT) cho iOS, macOS, Android và Windows, tích hợp Dashboard quản trị Telegram Bot." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🛡️</span>
+        <span>DNS<strong>Portal</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#providers">Hồ sơ DNS</a>
+        <a href="#custom">Tạo DNS tùy chỉnh</a>
+        <a href="#guide">Hướng dẫn</a>
+        <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard & Telegram Bot</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-content">
+        <span class="badge">Open Source • MIT License • DoH / DoT</span>
+        <h1>Cổng cấu hình <span class="gradient-text">Encrypted DNS</span> mã nguồn mở</h1>
+        <p class="hero-subtitle">
+          Tạo và tải nhanh hồ sơ cấu hình DNS bảo mật (<code>.mobileconfig</code>) cho iOS/macOS hoặc địa chỉ Private DNS cho Android/Windows. Đi kèm Dashboard tích hợp sẵn kết nối Telegram Bot.
+        </p>
+        <div class="hero-actions">
+          <a href="#providers" class="btn btn-primary">Tải hồ sơ DNS ngay</a>
+          <a href="dashboard.html" class="btn btn-secondary">Mở Dashboard quản trị</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <strong id="stat-providers">4</strong>
+            <span>Nhà cung cấp DNS sẵn có</span>
+          </div>
+          <div class="stat-pill">
+            <strong>DoH / DoT</strong>
+            <span>Mã hóa lưu lượng truy vấn</span>
+          </div>
+          <div class="stat-pill">
+            <strong>Telegram Bot</strong>
+            <span>Sẵn sàng tích hợp trong Dashboard</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="providers" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Hồ sơ DNS phổ biến</h2>
+          <p>Chọn nhà cung cấp DNS công cộng đáng tin cậy để tải xuống tệp <code>.mobileconfig</code> hoặc sao chép địa chỉ DoH/DoT.</p>
+        </div>
+        <div id="dns-grid" class="card-grid"></div>
+      </div>
+    </section>
+
+    <section id="custom" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Tạo hồ sơ DNS tùy chỉnh (.mobileconfig)</h2>
+          <p>Nhập máy chủ DNS-over-HTTPS (DoH) hoặc DNS-over-TLS (DoT) của riêng bạn để tạo tệp cài đặt ngay trên trình duyệt.</p>
+        </div>
+        <form id="custom-dns-form" class="panel form-grid">
+          <div class="form-group">
+            <label for="custom-name">Tên hồ sơ DNS</label>
+            <input type="text" id="custom-name" placeholder="Ví dụ: My Private DNS" required />
+          </div>
+          <div class="form-group">
+            <label for="custom-protocol">Giao thức</label>
+            <select id="custom-protocol">
+              <option value="HTTPS">DNS-over-HTTPS (DoH)</option>
+              <option value="TLS">DNS-over-TLS (DoT)</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label for="custom-endpoint">Địa chỉ máy chủ (URL DoH hoặc Hostname DoT)</label>
+            <input type="text" id="custom-endpoint" placeholder="https://dns.example.com/dns-query hoặc dns.example.com" required />
+          </div>
+          <div class="form-group full-width">
+            <label for="custom-ips">IP dự phòng (phân cách bằng dấu phẩy, tùy chọn)</label>
+            <input type="text" id="custom-ips" placeholder="1.1.1.1, 1.0.0.1" />
+          </div>
+          <div class="form-actions full-width">
+            <button type="submit" class="btn btn-primary">Tạo & Tải xuống .mobileconfig</button>
+            <button type="button" id="btn-save-custom" class="btn btn-secondary">Lưu vào danh sách cục bộ</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="guide" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Hướng dẫn cài đặt nhanh</h2>
+          <p>Hỗ trợ đa nền tảng chỉ trong vài bước cơ bản.</p>
+        </div>
+        <div class="guide-grid">
+          <article class="panel">
+            <h3>🍎 iOS / iPadOS</h3>
+            <ol>
+              <li>Mở trang này bằng trình duyệt <strong>Safari</strong> và tải tệp <code>.mobileconfig</code>.</li>
+              <li>Vào <strong>Cài đặt → Đã tải về hồ sơ</strong> và nhấn <strong>Cài đặt</strong>.</li>
+              <li>Vào <strong>Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị → DNS</strong> và chọn hồ sơ vừa cài.</li>
+            </ol>
+          </article>
+          <article class="panel">
+            <h3>🤖 Android (9+)</h3>
+            <ol>
+              <li>Sao chép địa chỉ <strong>DoT Hostname</strong> của nhà cung cấp DNS.</li>
+              <li>Vào <strong>Cài đặt → Mạng & Internet → DNS riêng tư (Private DNS)</strong>.</li>
+              <li>Chọn <strong>Tên máy chủ của nhà cung cấp DNS riêng tư</strong>, dán địa chỉ và lưu lại.</li>
+            </ol>
+          </article>
+          <article class="panel">
+            <h3>💻 Windows / macOS</h3>
+            <ol>
+              <li>Trên <strong>macOS</strong>: Nhấp đúp tệp <code>.mobileconfig</code> và xác nhận trong <em>System Settings → Profiles</em>.</li>
+              <li>Trên <strong>Windows 11</strong>: Vào <em>Settings → Network & Internet → DNS server assignment</em> và bật DoH.</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© 2026 DNS Portal — Dự án mã nguồn mở (MIT License).</p>
+      <div class="footer-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#providers">Hồ sơ DNS</a>
+        <a href="#guide">Hướng dẫn</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="dns-generator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
